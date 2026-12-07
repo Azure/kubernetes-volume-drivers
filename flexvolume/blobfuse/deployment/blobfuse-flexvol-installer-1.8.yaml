@@ -1,5 +1,5 @@
 ---
-apiVersion: extensions/v1beta1
+apiVersion: apps/v1
 kind: DaemonSet
 metadata:
   name: blobfuse-flexvol-installer
@@ -43,4 +43,4 @@ spec:
           hostPath:
             path: /mnt/
       nodeSelector:
-        beta.kubernetes.io/os: linux
+        kubernetes.io/os: linux

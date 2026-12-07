@@ -3,7 +3,6 @@ kind: ServiceAccount
 metadata:
   name: csi-dysk-provisioner
   namespace: dysk
-
 ---
 kind: ClusterRole
 apiVersion: rbac.authorization.k8s.io/v1
@@ -25,7 +24,6 @@ rules:
   - apiGroups: [""]
     resources: ["events"]
     verbs: ["list", "watch", "create", "update", "patch"]
-
 ---
 kind: ClusterRoleBinding
 apiVersion: rbac.authorization.k8s.io/v1
@@ -39,7 +37,6 @@ roleRef:
   kind: ClusterRole
   name: dysk:external-provisioner-runner
   apiGroup: rbac.authorization.k8s.io
-
 ---
 kind: Service
 apiVersion: v1
@@ -54,14 +51,16 @@ spec:
   ports:
     - name: dummy
       port: 12345
-
 ---
 kind: StatefulSet
-apiVersion: apps/v1beta1
+apiVersion: apps/v1
 metadata:
   name: csi-dysk-provisioner
   namespace: dysk
 spec:
+  selector:
+    matchLabels:
+      app: csi-dysk-provisioner
   serviceName: "csi-dysk-provisioner"
   replicas: 1
   template:
@@ -69,7 +68,7 @@ spec:
       labels:
         app: csi-dysk-provisioner
     spec:
-      serviceAccount: csi-dysk-provisioner
+      serviceAccountName: csi-dysk-provisioner
       containers:
         - name: csi-dysk-provisioner
           image: andyzhangx/csi-provisioner:0.2.0
@@ -94,7 +93,6 @@ kind: ServiceAccount
 metadata:
   name: csi-dysk-attacher
   namespace: dysk
-
 ---
 kind: ClusterRole
 apiVersion: rbac.authorization.k8s.io/v1
@@ -113,7 +111,6 @@ rules:
   - apiGroups: ["storage.k8s.io"]
     resources: ["volumeattachments"]
     verbs: ["get", "list", "watch", "update"]
-
 ---
 kind: ClusterRoleBinding
 apiVersion: rbac.authorization.k8s.io/v1
@@ -128,7 +125,6 @@ roleRef:
   name: dysk:external-attacher-runner
   apiGroup: rbac.authorization.k8s.io
 ---
-
 kind: Service
 apiVersion: v1
 metadata:
@@ -142,14 +138,16 @@ spec:
   ports:
     - name: dummy
       port: 12345
-
 ---
 kind: StatefulSet
-apiVersion: apps/v1beta1
+apiVersion: apps/v1
 metadata:
   name: csi-dysk-attacher
   namespace: dysk
 spec:
+  selector:
+    matchLabels:
+      app: csi-dysk-attacher
   serviceName: "csi-dysk-attacher"
   replicas: 1
   template:
@@ -157,7 +155,7 @@ spec:
       labels:
         app: csi-dysk-attacher
     spec:
-      serviceAccount: csi-dysk-attacher
+      serviceAccountName: csi-dysk-attacher
       containers:
         - name: csi-dysk-attacher
           image: quay.io/k8scsi/csi-attacher:v0.2.0
@@ -181,7 +179,6 @@ kind: ServiceAccount
 metadata:
   name: csi-dysk
   namespace: dysk
-
 ---
 kind: ClusterRole
 apiVersion: rbac.authorization.k8s.io/v1
@@ -212,14 +209,13 @@ subjects:
 roleRef:
   kind: ClusterRole
   name: csi-dysk
-  apiGroup: rbac.authorization.k8s.io          
-
+  apiGroup: rbac.authorization.k8s.io
 ---
 # This YAML file contains driver-registrar & csi driver nodeplugin API objects,
 # which are necessary to run csi nodeplugin for dysk.
 
 kind: DaemonSet
-apiVersion: apps/v1beta2
+apiVersion: apps/v1
 metadata:
   name: csi-dysk
   namespace: dysk
@@ -232,7 +228,7 @@ spec:
       labels:
         app: csi-dysk
     spec:
-      serviceAccount: csi-dysk
+      serviceAccountName: csi-dysk
       hostNetwork: true
       containers:
         - name: driver-registrar
